@@ -27,7 +27,11 @@ jobs:
       - name: Known vulnerabilities in the locked dependencies
         run: |
           uv export --frozen --no-hashes --no-emit-project -o /tmp/requirements.txt
-          uv run pip-audit -r /tmp/requirements.txt --no-deps --disable-pip
+          # orjson 3.13.0 (via langgraph) has no fixed release yet. Remove these four ignores as
+          # soon as one is out.
+          uv run pip-audit -r /tmp/requirements.txt --no-deps --disable-pip \
+            --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
       - name: Static security checks on the application code
         run: uv run bandit -r app -c pyproject.toml
 
